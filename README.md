@@ -2386,4 +2386,6 @@ rank A: なし
 - [E - Diameter Endpoint Colors](https://atcoder.jp/contests/abc482/tasks/abc482_e)
 - [E - Typo Pairs](https://atcoder.jp/contests/abc483/tasks/abc483_e)
 - [D - Move One Card Left](https://atcoder.jp/contests/abc484/tasks/abc484_d)
+- [E - Increasing Walk](https://atcoder.jp/contests/abc486/tasks/abc486_e)
+- [F - Increasing Diversity](https://atcoder.jp/contests/abc486/tasks/abc486_f)
 

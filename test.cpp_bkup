@@ -223,11 +223,38 @@ Pr operator- (Pr a, Pr b) {return {a.first-b.first, a.second-b.second};}
 Pr operator* (Pr a, Pr b) {return {a.first*b.first, a.second*b.second};}
 Pr operator/ (Pr a, Pr b) {return {a.first/b.first, a.second/b.second};}
 
-void solve() {
-    VL(A, 3);
-    sort(all(A));
-    if(A[0]==A[2]) PYes PNo
+vl z_algo(string &s) {
+    ll n = s.size();
+    vl ret(n);
+    ll l = 0, r = 0;
+    ret[0] = n;
+    repk(i, 1, n) {
+        ll w = 0;
+        if(r!=0 && i<r) w = min(r-i, ret[i-l]);
+        while(i+w<n && s[i+w]==s[w]) {
+            ++w;
+            if(i+w > r) {
+                r = i+w;
+                l = i;
+            }
+        }
+        ret[i] = w;
+    }
+    return ret;
+}
 
+void solve() {
+    LONG(N, K);
+    STRING(S);
+    auto z = z_algo(S);
+    de(z)
+    Pr mx(0, -1);
+    repk(i, 1, N) {
+        if(z[i]!=N-i) continue;
+        ll ans = i*(K-1) + N;
+        Outend(ans);
+    }
+    Out(K*N);
 }
 
 int main () {

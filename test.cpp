@@ -223,44 +223,82 @@ Pr operator- (Pr a, Pr b) {return {a.first-b.first, a.second-b.second};}
 Pr operator* (Pr a, Pr b) {return {a.first*b.first, a.second*b.second};}
 Pr operator/ (Pr a, Pr b) {return {a.first/b.first, a.second/b.second};}
 
-#include <atcoder/mincostflow>
-using namespace atcoder;
+long long binary_search (long long ok, long long ng, auto f) {
+    while (llabs(ok-ng) > 1) {
+        ll l = min(ok, ng), r = max(ok, ng);
+        long long m = l + (r-l)/2;
+        if (f(m)) ok = m;
+        else ng = m;
+    }
+    return ok;
+}
+//! For DOUBLE TYPE, PLEASE CAST THE TYPE OF INPUTS TO DOUBLE
+//! TO CORRECTLY INFER THE PROPER FUNCTION!!
+double binary_search (double ok, double ng, auto f) {
+    const int REPEAT = 100;
+    for(int i=0; i<=REPEAT; ++i) {
+        double m = (ok + ng) / 2;
+        if (f(m)) ok = m;
+        else ng = m;
+    }
+    return ok;
+}
 
 void solve() {
-    LONG(P, Q);
-    VS(S, P);
-    VL2(A, B, P);
-    VL2(C, D, Q);
-
-    mcf_graph<ll,ll> g(P+Q+2);
-    ll s = P+Q, t = P+Q+1;
-    rep(i, P) g.add_edge(s, i, 1, 0);
-    rep(j, Q) g.add_edge(P+j, t, 1, 0);
-
-    ll MAX = 2e9+10;
-    rep(i, P) rep(j, Q) {
-        if(S[i][j]=='0') continue;
-        ll gain = A[i]-B[i]+C[j]-D[j];
-        if(gain<=0) continue;
-        g.add_edge(i, P+j, 1, MAX-gain);
+    LONG(N, M);
+    vp P;
+    rep(i, N) {
+        LONG(a,b);
+        P.emplace_back(a,b);
     }
+    sort(all(P));
+    P.emplace_back(INF,0);
 
-    ll base = 0;
-    rep(i, P) base += B[i];
-    rep(j, Q) base += D[j];
+    ll cnt = 0, kind = 0;
+    auto f=[&](ll k) -> bool {
+        cnt = 0, kind = 0;
+        vp stck;
+        rep(i, N) {
+            auto [a,b] = P[i];
+            auto [na,nb] = P[i+1];
+            ll nx = a;
+            stck.emplace_back(a,b);
+            while(stck.size()) {
+                auto [x,n] = stck.back(); stck.pop_back();
+                if(nx-x>k) continue;
 
-    ll ans = 0;
-    for(auto [n,c]: g.slope(s,t)) {
-        ll now = n*MAX - c;
-        chmax(ans, base+now);
-    }
+                ll num = min(n, na-nx);
+                chmin(num, x+k-nx+1);
+                cnt += (nx-x)*num + num*(num-1)/2;
+                if(cnt>M) return false;
+                nx += num;
+                kind += num;
+                if(n>num) {
+                    stck.emplace_back(x, n-num);
+                    break;
+                }
+            }
+            // de4(a,na,cnt,kind)
+            // de(stck)
+        }
+        return cnt <= M;
+    };
+
+    ll h = binary_search(0, INF, f);
+    f(h);
+    // de(cnt)
+    ll ans = kind;
+    // de(kind)
+    M -= cnt;
+    ans += M/(h+1);
     Out(ans);
 }
 
 int main () {
     // ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    solve();
+    LONG(T);
+    rep(i, T) solve();
 }
 
 // ### test.cpp ###
