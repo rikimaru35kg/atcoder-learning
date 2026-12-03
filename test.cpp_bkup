@@ -223,44 +223,82 @@ Pr operator- (Pr a, Pr b) {return {a.first-b.first, a.second-b.second};}
 Pr operator* (Pr a, Pr b) {return {a.first*b.first, a.second*b.second};}
 Pr operator/ (Pr a, Pr b) {return {a.first/b.first, a.second/b.second};}
 
-vl z_algo(string &s) {
-    ll n = s.size();
-    vl ret(n);
-    ll l = 0, r = 0;
-    ret[0] = n;
-    repk(i, 1, n) {
-        ll w = 0;
-        if(r!=0 && i<r) w = min(r-i, ret[i-l]);
-        while(i+w<n && s[i+w]==s[w]) {
-            ++w;
-            if(i+w > r) {
-                r = i+w;
-                l = i;
-            }
-        }
-        ret[i] = w;
+long long binary_search (long long ok, long long ng, auto f) {
+    while (llabs(ok-ng) > 1) {
+        ll l = min(ok, ng), r = max(ok, ng);
+        long long m = l + (r-l)/2;
+        if (f(m)) ok = m;
+        else ng = m;
     }
-    return ret;
+    return ok;
+}
+//! For DOUBLE TYPE, PLEASE CAST THE TYPE OF INPUTS TO DOUBLE
+//! TO CORRECTLY INFER THE PROPER FUNCTION!!
+double binary_search (double ok, double ng, auto f) {
+    const int REPEAT = 100;
+    for(int i=0; i<=REPEAT; ++i) {
+        double m = (ok + ng) / 2;
+        if (f(m)) ok = m;
+        else ng = m;
+    }
+    return ok;
 }
 
 void solve() {
-    LONG(N, K);
-    STRING(S);
-    auto z = z_algo(S);
-    de(z)
-    Pr mx(0, -1);
-    repk(i, 1, N) {
-        if(z[i]!=N-i) continue;
-        ll ans = i*(K-1) + N;
-        Outend(ans);
+    LONG(N, M);
+    vp P;
+    rep(i, N) {
+        LONG(a,b);
+        P.emplace_back(a,b);
     }
-    Out(K*N);
+    sort(all(P));
+    P.emplace_back(INF,0);
+
+    ll cnt = 0, kind = 0;
+    auto f=[&](ll k) -> bool {
+        cnt = 0, kind = 0;
+        vp stck;
+        rep(i, N) {
+            auto [a,b] = P[i];
+            auto [na,nb] = P[i+1];
+            ll nx = a;
+            stck.emplace_back(a,b);
+            while(stck.size()) {
+                auto [x,n] = stck.back(); stck.pop_back();
+                if(nx-x>k) continue;
+
+                ll num = min(n, na-nx);
+                chmin(num, x+k-nx+1);
+                cnt += (nx-x)*num + num*(num-1)/2;
+                if(cnt>M) return false;
+                nx += num;
+                kind += num;
+                if(n>num) {
+                    stck.emplace_back(x, n-num);
+                    break;
+                }
+            }
+            // de4(a,na,cnt,kind)
+            // de(stck)
+        }
+        return cnt <= M;
+    };
+
+    ll h = binary_search(0, INF, f);
+    f(h);
+    // de(cnt)
+    ll ans = kind;
+    // de(kind)
+    M -= cnt;
+    ans += M/(h+1);
+    Out(ans);
 }
 
 int main () {
     // ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    solve();
+    LONG(T);
+    rep(i, T) solve();
 }
 
 // ### test.cpp ###

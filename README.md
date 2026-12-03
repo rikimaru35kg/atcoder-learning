@@ -756,6 +756,7 @@ rank A: なし
 - 基本 [M - ランキング](https://atcoder.jp/contests/past202203-open/tasks/past202203_m)
 - 基本 [N - 旅行会社](https://atcoder.jp/contests/past202012-open/tasks/past202012_n)
 - 基本 荷物をできるだけ左側の箱に入れていく [M - お片付け](https://atcoder.jp/contests/past202303-open/tasks/past202303_m)
+- !要復習 [O - 最大区間和](https://atcoder.jp/contests/past22-open/tasks/past22_o)
 
 ## 遅延伝播セグメントツリー（Lazy segment tree） - セグメント木に加え、区間更新が可能
 - 上側更新はO(logN)だが、下側更新は計算量が多いので、更新は最大区間で止めて必要になった時に下側に伝播させる

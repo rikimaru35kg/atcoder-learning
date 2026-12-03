@@ -223,82 +223,174 @@ Pr operator- (Pr a, Pr b) {return {a.first-b.first, a.second-b.second};}
 Pr operator* (Pr a, Pr b) {return {a.first*b.first, a.second*b.second};}
 Pr operator/ (Pr a, Pr b) {return {a.first/b.first, a.second/b.second};}
 
-long long binary_search (long long ok, long long ng, auto f) {
-    while (llabs(ok-ng) > 1) {
-        ll l = min(ok, ng), r = max(ok, ng);
-        long long m = l + (r-l)/2;
-        if (f(m)) ok = m;
-        else ng = m;
+template <class S, S(*op)(S, S), S(*e)()> class SegTree {
+    int n, mx;
+    vector<S> a;
+    void climb(int i) {  while(i){ update(i); i>>=1; } }
+    void update(int i) {  a[i] = op(a[i<<1], a[i<<1|1]); }
+public:
+    SegTree(int mx): mx(mx) {
+        n = 1;
+        while(n<mx) n<<=1;
+        a.resize(n*2, e());
     }
-    return ok;
-}
-//! For DOUBLE TYPE, PLEASE CAST THE TYPE OF INPUTS TO DOUBLE
-//! TO CORRECTLY INFER THE PROPER FUNCTION!!
-double binary_search (double ok, double ng, auto f) {
-    const int REPEAT = 100;
-    for(int i=0; i<=REPEAT; ++i) {
-        double m = (ok + ng) / 2;
-        if (f(m)) ok = m;
-        else ng = m;
+    void set_only(int i, S x, bool do_op=false) { // build() is needed afterwards
+        assert(i>=0 && i<mx);
+        i += n;  // i is node id
+        if(do_op) a[i] = op(a[i], x);
+        else a[i] = x;
     }
-    return ok;
+    void set(int i, S x) {
+        assert(i>=0 && i<mx);
+        set_only(i, x);
+        climb((i+n)>>1);
+    }
+    void set_and_op(int i, S x) {
+        assert(i>=0 && i<mx);
+        set_only(i, x, true);
+        climb((i+n)>>1);
+    }
+    void build() { for(int i=n-1; i>=1; --i) { update(i); } }
+    S get(int i) {
+        assert(i>=0 && i<mx);
+        return a[i+n];
+    }
+    S prod(int l, int r) {
+        assert(l>=0 && r<=mx && l<=r);
+        S lft = e(), rgt = e();
+        l += n, r += n;
+        while(l<r) {
+            if(l&1) lft = op(lft, a[l++]);
+            if(r&1) rgt = op(a[--r], rgt);
+            l>>=1, r>>=1;
+        }
+        return op(lft, rgt);
+    }
+    S all_prod() { return a[1]; }
+    int max_right(int l, auto f) {
+        assert(l>=0 && l<=mx);
+        assert(f(e()));
+        if(l==mx) return mx;
+        l += n;  // l is node id
+        S cum = e();  // cumulation of fixed span
+        while(true) {
+            while(~l&1) l>>=1; // go to parent if left node
+            if(!f(op(cum, a[l]))) {  // search descendants
+                while(l<n) {  // while l is not leaf
+                    l<<=1;
+                    if(f(op(cum, a[l]))) {
+                        cum = op(cum, a[l]);
+                        ++l;
+                    }
+                }
+                return l-n;
+            }
+            cum = op(cum, a[l]); ++l;
+            if((l&-l)==l) break;  // right most node -> return n
+        }
+        return mx;
+    }
+    int min_left(int r, auto f) {
+        assert(r>=0 && r<=mx);
+        assert(f(e()));
+        if(r==0) return 0;
+        r += n;  // r is node id(+1)
+        S cum = e();  // cumulation of fixed span
+        while(true) {
+            --r; // r is node id
+            while(r>1 && r&1) r>>=1; // go to parent if right node
+            if(!f(op(a[r], cum))) {  // search descendants
+                while(r<n) {  // while r is not leaf
+                    r = r<<1|1;
+                    if(f(op(a[r], cum))) {
+                        cum = op(a[r], cum);
+                        --r;
+                    }
+                }
+                return r+1-n;
+            }
+            cum = op(a[r], cum);
+            if((r&-r)==r) break;  // left most node -> return 0
+        }
+        return 0;
+    }
+    void dump() {
+        #ifdef __DEBUG
+        for(int i=0; i<mx; ++i) { fprintf(stderr, "%lld ", get(i)); }
+        cerr<<endl;
+        #endif
+    }
+};
+
+struct S {
+    ll l[3], r[3], mx[3], sa, sb;
+    S(ll a=-1, ll b=-INF) {
+        rep(i, 3) l[i] = -INF, r[i] = -INF, mx[i] = -INF;
+        sa = sb = 0;
+        if(a==-1) return;
+        a %= 3;
+        l[a] = b, r[a] = b, mx[a] = b, sb = b;
+        sa = a;
+    }
+};
+S op(S a, S b) {
+    S ret;
+    rep(i, 3) ret.l[i] = a.l[i], ret.r[i] = b.r[i];
+    rep(i, 3) {
+        ll ni = (a.sa+i)%3;
+        if(b.l[i]==-INF) continue;
+        chmax(ret.l[ni], a.sb+b.l[i]);
+    }
+    rep(i, 3) {
+        ll ni = (b.sa+i)%3;
+        if(a.r[i]==-INF) continue;
+        chmax(ret.r[ni], b.sb+a.r[i]);
+    }
+    rep(i, 3) {
+        chmax(ret.mx[i], a.mx[i]);
+        chmax(ret.mx[i], b.mx[i]);
+    }
+    rep(i, 3) rep(j, 3) {
+        if(a.r[i]==-INF || b.l[j]==-INF) continue;
+        chmax(ret.mx[(i+j)%3], a.r[i]+b.l[j]);
+    }
+    ret.sa = (a.sa+b.sa)%3;
+    ret.sb = a.sb+b.sb;
+    return ret;
 }
+S e() { return S(); }
 
 void solve() {
-    LONG(N, M);
-    vp P;
-    rep(i, N) {
-        LONG(a,b);
-        P.emplace_back(a,b);
-    }
-    sort(all(P));
-    P.emplace_back(INF,0);
+    LONG(N, Q);
+    VL(A, N);
+    VL(B, N);
 
-    ll cnt = 0, kind = 0;
-    auto f=[&](ll k) -> bool {
-        cnt = 0, kind = 0;
-        vp stck;
-        rep(i, N) {
-            auto [a,b] = P[i];
-            auto [na,nb] = P[i+1];
-            ll nx = a;
-            stck.emplace_back(a,b);
-            while(stck.size()) {
-                auto [x,n] = stck.back(); stck.pop_back();
-                if(nx-x>k) continue;
+    SegTree<S,op,e> seg(N);
+    rep(i, N) seg.set_only(i, S(A[i],B[i]));
+    seg.build();
 
-                ll num = min(n, na-nx);
-                chmin(num, x+k-nx+1);
-                cnt += (nx-x)*num + num*(num-1)/2;
-                if(cnt>M) return false;
-                nx += num;
-                kind += num;
-                if(n>num) {
-                    stck.emplace_back(x, n-num);
-                    break;
-                }
-            }
-            // de4(a,na,cnt,kind)
-            // de(stck)
+    rep(i, Q) {
+        LONG(t);
+        if(t<=2) {
+            LONG(p, x); --p;
+            if(t==1) A[p] = x;
+            else B[p] = x;
+            seg.set(p, S(A[p], B[p]));
+        } else {
+            LONG(l,r,x); --l;
+            auto m = seg.prod(l,r);
+            ll ans = m.mx[x];
+            if(ans==-INF) puts("No");
+            else Out(ans);
         }
-        return cnt <= M;
-    };
+    }
 
-    ll h = binary_search(0, INF, f);
-    f(h);
-    // de(cnt)
-    ll ans = kind;
-    // de(kind)
-    M -= cnt;
-    ans += M/(h+1);
-    Out(ans);
 }
 
 int main () {
     // ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    LONG(T);
-    rep(i, T) solve();
+    solve();
 }
 
 // ### test.cpp ###
