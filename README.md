@@ -1003,6 +1003,7 @@ rank A: なし
 - !復習価値低 [K - 隣接禁止](https://atcoder.jp/contests/past19-open/tasks/past19_k)
 - !復習価値低 [F - Count Arrays](https://atcoder.jp/contests/abc387/tasks/abc387_f)
 - 基本 [F - Select Edges](https://atcoder.jp/contests/abc259/tasks/abc259_f)
+- !要復習 [F - Uninchet](https://atcoder.jp/contests/abc487/tasks/abc487_f)
 
 ## 全方位木DP
 - まず木DPで下向き部分木の求めたい値を求める
@@ -1440,12 +1441,13 @@ rank A: なし
 - 基本 CRTを思い出すのに役立つ [E - Oversleeping](https://atcoder.jp/contests/abc193/tasks/abc193_e)
 - 基本 functional graphを使ってNを推定（インタラクティブ） [F - Guess The Number 2](https://atcoder.jp/contests/abc286/tasks/abc286_f)
 
-## 原始根
+## 原始根・累乗数周期性
 - 素数Pには少なくとも1つ原始根が存在（証明難らしい）
 - 1から始め、原始根rをかけ続けると、mod Pで1~P-1まで全て埋めつくす
 - 原始根のグラフを考えた場合、1ずつ進む
 - 非原始根の場合、kステップずつ進む事に相当（k=1~N）
 ### 例題
+- !要復習 [E - D//v//sible](https://atcoder.jp/contests/abc487/tasks/abc487_e)
 - !復習価値低 [G - Power Pair](https://atcoder.jp/contests/abc212/tasks/abc212_g)
 
 ## 平方数
@@ -2389,4 +2391,5 @@ rank A: なし
 - [D - Move One Card Left](https://atcoder.jp/contests/abc484/tasks/abc484_d)
 - [E - Increasing Walk](https://atcoder.jp/contests/abc486/tasks/abc486_e)
 - [F - Increasing Diversity](https://atcoder.jp/contests/abc486/tasks/abc486_f)
+- [D - Two stamps](https://atcoder.jp/contests/abc487/tasks/abc487_d)
 
